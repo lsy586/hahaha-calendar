@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAHAHA Cultural Life</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* 눈이 편안하면서도 트렌디한 모던 팝 아트 레이아웃 */
+        body {
+            background-color: #fd823e !important; /* 지정 배경색 */
+            position: relative;
+            overflow-x: hidden;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #111111;
+        }
+
+        /* KBL 점프체 Extended 특유의 와이드하고 힙한 구조적 스타일 커스텀 정의 */
+        .font-kbl-jump-extended {
+            font-family: 'Arial Black', -apple-system, sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            /* 가로로 쫙 늘어나는 미학을 시뮬레이션하기 위한 크로스 브라우저 스케일 기법 */
+            display: inline-block;
+            transform: scaleX(1.35) scaleY(1.05);
+            transform-origin: center center;
+        }
+
+        /* 세 가지 지정 컬러 동그라미 땡땡이 오브젝트 배치 */
+        .bg-dot {
+            position: fixed;
+            border-radius: 50%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .dot-1 { background-color: #e85e53; width: 160px; height: 160px; top: 8%; left: -50px; opacity: 0.9; }
+        .dot-2 { background-color: #235959; width: 120px; height: 120px; bottom: -20px; left: 25%; opacity: 0.85; }
+        .dot-3 { background-color: #feff75; width: 100px; height: 100px; top: 60%; right: 4%; opacity: 0.95; }
+        .dot-4 { background-color: #e85e53; width: 70px; height: 70px; top: 40%; right: -20px; opacity: 0.9; }
+        .dot-5 { background-color: #feff75; width: 50px; height: 50px; top: 18%; left: 40%; opacity: 0.9; }
+
+        /* 가져다 대면 반응하는 부드러운 소프트 핑크 호버 */
+        .hover-soft-pink:hover {
+            background-color: #f4cedd !important;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        /* 스크롤바 숨김 처리 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-10">
+
+    <div class="bg-dot dot-1"></div>
+    <div class="bg-dot dot-2"></div>
+    <div class="bg-dot dot-3"></div>
+    <div class="bg-dot dot-4"></div>
+    <div class="bg-dot dot-5"></div>
+
+    <header class="text-center mb-12 select-none overflow-hidden py-4">
+        <div class="block">
+            <h1 class="text-6xl md:text-8xl text-black font-kbl-jump-extended">
+                HAHAHA
+            </h1>
+        </div>
+    </header>
+
+    <main id="calendar-view" class="max-w-4xl mx-auto bg-white border border-black/5 rounded-none overflow-hidden">
+        
+        <div class="p-5 md:p-8 pb-4 flex justify-between items-center px-6">
+            <div class="flex items-center gap-4 mx-auto sm:mx-0">
+                <button onclick="changeMonth(-1)" class="w-10 h-10 bg-gray-50 border border-gray-100 rounded-none flex items-center justify-center font-bold hover-soft-pink cursor-pointer transition">
+                    <i class="fa-solid fa-chevron-left text-sm"></i>
+                </button>
+                <div class="text-2xl md:text-3xl font-black tracking-tight flex gap-2 select-none min-w-[140px] justify-center">
+                    <span id="calendar-month" class="text-black">MAY</span>
+                    <span id="calendar-year" class="text-black/30 font-medium">2026</span>
+                </div>
+                <button onclick="changeMonth(1)" class="w-10 h-10 bg-gray-50 border border-gray-100 rounded-none flex items-center justify-center font-bold hover-soft-pink cursor-pointer transition">
+                    <i class="fa-solid fa-chevron-right text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-7 text-center font-black text-black/90 p-4 select-none rounded-none" style="background-color: #f4cedd;">
+            <div class="text-red-600 text-xs md:text-sm">SUN</div>
+            <div class="text-xs md:text-sm">MON</div>
+            <div class="text-xs md:text-sm">TUE</div>
+            <div class="text-xs md:text-sm">WED</div>
+            <div class="text-xs md:text-sm">THU</div>
+            <div class="text-xs md:text-sm">FRI</div>
+            <div class="text-blue-600 text-xs md:text-sm">SAT</div>
+        </div>
+
+        <div class="p-5 md:p-8 pt-4">
+            <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 md:gap-2.5"></div>
+        </div>
+    </main>
+
+    <main id="detail-view" class="max-w-2xl mx-auto bg-white p-6 md:p-8 border border-black/5 rounded-none hidden">
+        <button onclick="showCalendar()" class="flex items-center gap-2 font-bold mb-6 text-sm border border-gray-100 rounded-none bg-gray-50 hover-soft-pink cursor-pointer transition">
+            <i class="fa-solid fa-arrow-left text-xs"></i> 달력으로 돌아가기
+        </button>
+
+        <div class="p-5 rounded-none mb-6 border border-gray-50">
+            <h3 id="detail-title" class="text-2xl md:text-3xl font-black text-gray-900 mb-4 break-words">🎬 일정 제목</h3>
+            <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-gray-600 font-bold text-xs md:text-sm border-t border-gray-100 pt-4">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-user text-black/40 w-4"></i> 등록자: <span id="detail-name" class="text-gray-900">이름</span></span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-bookmark text-black/40 w-4"></i> 분류: <span id="detail-category" class="text-gray-900">분류</span></span>
+                <span id="detail-time-wrapper" class="flex items-center gap-2"><i class="fa-solid fa-clock text-black/40 w-4"></i> 시간: <span id="detail-time" class="text-gray-900">00:00</span></span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-calendar text-black/40 w-4"></i> 기간/일시: <span id="detail-date" class="text-gray-900">날짜</span></span>
+            </div>
+        </div>
+
+        <div class="flex gap-2 mb-10">
+            <button onclick="deleteSchedule()" class="flex-1 py-2.5 rounded-none border border-red-100 font-bold bg-red-50 hover:bg-red-100 flex justify-center items-center gap-2 text-xs text-red-600 cursor-pointer transition">
+                <i class="fa-solid fa-trash-can"></i> 해당 문화 일정 전체 삭제
+            </button>
+        </div>
+
+        <section class="mb-10">
+            <h4 id="join-section-title" class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-users text-gray-400"></i> 참여 명단</h4>
+            <form id="join-form" onsubmit="saveJoin(event)" class="flex flex-wrap gap-2 mb-5">
+                <input type="text" id="join-name" placeholder="참여자 이름 입력" class="flex-1 min-w-[150px] p-2.5 border border-gray-200 rounded-none text-sm font-bold bg-gray-50 focus:outline-none focus:bg-white focus:border-gray-400" required>
+                <label class="flex items-center gap-2 border border-gray-200 rounded-none p-2.5 bg-gray-50 text-sm font-bold cursor-pointer select-none hover:bg-gray-100 transition">
+                    <input type="checkbox" id="join-check" class="w-4 h-4 accent-black" required> 확정할게요 🍿
+                </label>
+                <button type="submit" class="px-5 py-2.5 bg-gray-900 text-white font-bold rounded-none text-sm hover:bg-gray-800 cursor-pointer transition">등록</button>
+            </form>
+            <div id="join-list" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <div class="my-10 border-t border-gray-100"></div>
+
+        <section class="mb-4">
+            <h4 id="review-section-title" class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-comments text-gray-400"></i> 한 줄 평가 & 댓글</h4>
+            <form id="review-form" onsubmit="saveReview(event)" class="space-y-3 mb-6">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="review-reviewer" placeholder="작성자 이름" class="p-2.5 border border-gray-200 rounded-none text-sm font-bold bg-gray-50 focus:outline-none focus:bg-white focus:border-gray-400" required>
+                    <div class="flex items-center justify-center border border-gray-200 rounded-none bg-gray-50 p-1.5">
+                        <span class="text-xs font-bold mr-2 text-gray-400">평점 선택:</span>
+                        <select id="review-rating" class="font-bold text-sm bg-transparent border-none focus:outline-none cursor-pointer text-gray-700">
+                            <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                            <option value="4">⭐⭐⭐⭐ (4)</option>
+                            <option value="3">⭐⭐⭐ (3)</option>
+                            <option value="2">⭐⭐ (2)</option>
+                            <option value="1">⭐ (1)</option>
+                        </select>
+                    </div>
+                </div>
+                <textarea id="review-comment" placeholder="자유롭게 기록할 피드백이나 감상평을 한 줄 남겨주세요..." rows="3" class="w-full p-2.5 border border-gray-200 rounded-none text-sm bg-gray-50 focus:outline-none focus:bg-white focus:border-gray-400" required></textarea>
+                <button type="submit" class="w-full py-2.5 bg-gray-900 text-white font-bold rounded-none text-sm hover:bg-gray-800 cursor-pointer transition">피드 댓글 등록하기</button>
+            </form>
+
+            <div id="reviews-list" class="space-y-3 max-h-[250px] overflow-y-auto pr-1 no-scrollbar"></div>
+        </section>
+    </main>
+
+    <div id="register-modal" class="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white p-6 rounded-none border border-gray-100 w-full max-w-md">
+            <h3 class="text-base font-black mb-4 flex items-center gap-1.5"><i class="fa-solid fa-calendar-plus text-gray-400"></i> <span id="modal-date-display">2026-05-01</span> 일정 추가</h3>
+            <form onsubmit="saveSchedule(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5 uppercase">카테고리</label>
+                    <div class="grid grid-cols-2 gap-1.5 p-1 bg-gray-100 rounded-none">
+                        <button type="button" id="tab-movie" onclick="setCategory('movie')" class="py-2 text-xs font-black rounded-none transition bg-white text-gray-900">🎬 영화</button>
+                        <button type="button" id="tab-book" onclick="setCategory('book')" class="py-2 text-xs font-black rounded-none transition text-gray-400 hover:text-gray-900">📖 책</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">작성자 본인 이름</label>
+                    <input type="text" id="form-name" placeholder="예: 탱" class="w-full p-2.5 border border-gray-200 rounded-none text-sm font-bold focus:outline-none focus:border-gray-400" required>
+                </div>
+                
+                <div id="form-dynamic-date-range" class="grid grid-cols-2 gap-2 hidden">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">독서 시작일</label>
+                        <input type="date" id="form-start-date" class="w-full p-2.5 border border-gray-200 rounded-none text-sm bg-gray-50 text-gray-400 font-bold" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">독서 완료일</label>
+                        <input type="date" id="form-end-date" class="w-full p-2.5 border border-gray-200 rounded-none text-sm font-bold text-gray-800 focus:outline-none focus:border-gray-400">
+                    </div>
+                </div>
+
+                <div id="form-time-wrapper">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">관람 예정 시간</label>
+                    <input type="time" id="form-time" class="w-full p-2.5 border border-gray-200 rounded-none text-sm font-bold focus:outline-none focus:border-gray-400">
+                </div>
+
+                <div>
+                    <label id="form-title-label" class="block text-xs font-bold text-gray-600 mb-1">영화 제목</label>
+                    <input type="text" id="form-title" placeholder="제목을 정확하게 입력하세요" class="w-full p-2.5 border border-gray-200 rounded-none text-sm font-bold focus:outline-none focus:border-gray-400" required>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeModal()" class="flex-1 py-2.5 border border-gray-200 font-bold rounded-none text-sm hover-soft-pink cursor-pointer transition">취소</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-gray-900 text-white font-bold rounded-none text-sm hover:bg-gray-800 cursor-pointer transition">등록하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://tbwxrzkftqqytbtscvek.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_vcj7uAnHbWycFJEG7rpyUA_58lLvcHP";
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let schedules = [];
+        let activeTargetDate = "";
+        let activeScheduleId = "";
+        let selectedCategory = "movie"; 
+
+        let currentDate = new Date(); 
+        const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+        const sysToday = new Date();
+        const todayStr = `${sysToday.getFullYear()}-${String(sysToday.getMonth() + 1).padStart(2, '0')}-${String(sysToday.getDate()).padStart(2, '0')}`;
+
+        function getPastelColorByName(name) {
+            if (!name) return "#E2E8F0";
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const h = Math.abs(hash % 360);
+            return `hsl(${h}, 85%, 90%)`; 
+        }
+
+        function isDateInRange(targetDateStr, startDateStr, endDateStr) {
+            if (!endDateStr) return targetDateStr === startDateStr;
+            const target = new Date(targetDateStr).getTime();
+            const start = new Date(startDateStr).getTime();
+            const end = new Date(endDateStr).getTime();
+            return target >= start && target <= end;
+        }
+
+        async function fetchSchedules() {
+            const { data, error } = await _supabase.from('schedules').select('*');
+            if (error) {
+                console.error("데이터 로딩 실패:", error);
+            } else {
+                schedules = data || [];
+                renderCalendar();
+                if (!document.getElementById('detail-view').classList.contains('hidden')) {
+                    renderReviews();
+                    renderJoins();
+                }
+            }
+        }
+
+        function setCategory(category) {
+            selectedCategory = category;
+            const tabMovie = document.getElementById('tab-movie');
+            const tabBook = document.getElementById('tab-book');
+            const timeWrapper = document.getElementById('form-time-wrapper');
+            const rangeWrapper = document.getElementById('form-dynamic-date-range');
+            const titleLabel = document.getElementById('form-title-label');
+            const formTime = document.getElementById('form-time');
+            const formEndDate = document.getElementById('form-end-date');
+
+            if(category === 'movie') {
+                tabMovie.className = "py-2 text-xs font-black rounded-none transition bg-white text-gray-900";
+                tabBook.className = "py-2 text-xs font-black rounded-none transition text-gray-400 hover:text-gray-900";
+                timeWrapper.classList.remove('hidden');
+                rangeWrapper.classList.add('hidden');
+                titleLabel.innerText = "영화 제목";
+                formTime.setAttribute('required', 'required');
+                formEndDate.removeAttribute('required');
+            } else {
+                tabBook.className = "py-2 text-xs font-black rounded-none transition bg-white text-gray-900";
+                tabMovie.className = "py-2 text-xs font-black rounded-none transition text-gray-400 hover:text-gray-900";
+                timeWrapper.classList.add('hidden');
+                rangeWrapper.classList.remove('hidden');
+                titleLabel.innerText = "도서명 (책 제목)";
+                formTime.removeAttribute('required');
+                formEndDate.setAttribute('required', 'required');
+            }
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            document.getElementById('calendar-month').innerText = monthNames[month];
+            document.getElementById('calendar-year').innerText = year;
+
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = ""; 
+
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const totalDays = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < firstDayIndex; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = "min-h-[95px] md:min-h-[135px] bg-white rounded-none opacity-20 border border-transparent";
+                grid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isToday = (dateStr === todayStr);
+
+                const cell = document.createElement('div');
+                cell.className = `min-h-[95px] md:min-h-[135px] p-2.5 bg-white rounded-none cursor-pointer border hover-soft-pink flex flex-col justify-between overflow-hidden transition-all ${isToday ? 'border-[#fd823e] ring-4 ring-[#fd823e]/20' : 'border-gray-100'}`;
+                cell.setAttribute('onclick', `openModal('${dateStr}')`);
+
+                const currentDayOfWeek = new Date(year, month, day).getDay();
+                let dayColor = 'text-gray-700';
+                if (currentDayOfWeek === 0) dayColor = 'text-red-500';
+                if (currentDayOfWeek === 6) dayColor = 'text-blue-500';
+
+                const numLabel = document.createElement('span');
+                numLabel.className = `font-black text-sm md:text-base ${dayColor}`;
+                numLabel.innerText = day;
+                cell.appendChild(numLabel);
+
+                const badgeContainer = document.createElement('div');
+                badgeContainer.className = 'flex flex-col gap-1 mt-1 flex-grow overflow-y-auto no-scrollbar';
+
+                let dayData = schedules.filter(s => isDateInRange(dateStr, s.date, s.end_date));
+                
+                dayData.sort((a, b) => {
+                    if (a.category === 'book' && b.category !== 'book') return -1;
+                    if (a.category !== 'book' && b.category === 'book') return 1;
+                    return (a.time || "").localeCompare(b.time || "");
+                });
+
+                dayData.forEach(item => {
+                    const badge = document.createElement('div');
+                    const isBook = item.category === 'book';
+                    
+                    badge.className = 'w-full text-gray-900 font-extrabold px-1.5 py-0.5 rounded-none border border-gray-100 whitespace-nowrap overflow-hidden text-ellipsis text-left leading-tight text-[9px] md:text-[10px] hover:opacity-85 transition';
+                    badge.style.backgroundColor = getPastelColorByName(item.name);
+                    
+                    if (isBook) {
+                        if (item.date === dateStr) {
+                            badge.innerText = `📖 ${item.title}`;
+                            if(item.end_date !== dateStr) badge.className += ' border-r-0';
+                        } else if (item.end_date === dateStr) {
+                            badge.innerText = `📖 ${item.title}`;
+                            badge.className += ' border-l-0';
+                        } else {
+                            badge.innerText = ""; 
+                            badge.className += ' border-x-0 h-[15px] md:h-[16px]';
+                        }
+                    } else {
+                        badge.innerText = `🎬 ${item.time} | ${item.title}`;
+                    }
+                    
+                    badge.onclick = function(e) {
+                        e.stopPropagation();
+                        openDetail(item.id);
+                    };
+                    badgeContainer.appendChild(badge);
+                });
+
+                cell.appendChild(badgeContainer);
+                grid.appendChild(cell);
+            }
+        }
+
+        function changeMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            renderCalendar();
+        }
+
+        function openModal(date) {
+            activeTargetDate = date;
+            document.getElementById('modal-date-display').innerText = date;
+            document.getElementById('form-start-date').value = date;
+            setCategory('movie');
+            document.getElementById('register-modal').classList.remove('hidden');
+        }
+        
+        function closeModal() {
+            document.getElementById('register-modal').classList.add('hidden');
+            document.getElementById('form-name').value = "";
+            document.getElementById('form-time').value = "";
+            document.getElementById('form-title').value = "";
+            document.getElementById('form-end-date').value = "";
+        }
+
+        async function saveSchedule(e) {
+            e.preventDefault();
+            const name = document.getElementById('form-name').value.trim();
+            const title = document.getElementById('form-title').value.trim();
+            
+            let time = document.getElementById('form-time').value;
+            let endDate = document.getElementById('form-end-date').value;
+
+            if (selectedCategory === 'movie') {
+                endDate = null;
+            } else {
+                time = null;
+                if(new Date(endDate).getTime() < new Date(activeTargetDate).getTime()) {
+                    alert("독서 완료일은 시작일 이후의 날짜여야 합니다.");
+                    return;
+                }
+            }
+
+            const { error } = await _supabase
+                .from('schedules')
+                .insert([{
+                    date: activeTargetDate,
+                    end_date: endDate,
+                    category: selectedCategory,
+                    name: name,
+                    time: time,
+                    title: title,
+                    reviews: [],
+                    joins: []
+                }]);
+
+            if (error) {
+                alert("등록 실패: " + error.message);
+            } else {
+                closeModal();
+                await fetchSchedules();
+            }
+        }
+
+        function openDetail(id) {
+            activeScheduleId = id;
+            const target = schedules.find(s => s.id == id);
+            if(!target) return;
+
+            const isBook = target.category === 'book';
+            
+            document.getElementById('detail-title').innerText = isBook ? `📖 ${target.title}` : `🎬 ${target.title}`;
+            document.getElementById('detail-name').innerText = target.name;
+            document.getElementById('detail-category').innerText = isBook ? "책 (독서 모임)" : "영화 (관람)";
+            
+            const timeWrapper = document.getElementById('detail-time-wrapper');
+            if (isBook) {
+                timeWrapper.classList.add('hidden');
+                document.getElementById('detail-date').innerText = `${target.date} ~ ${target.end_date}`;
+                document.getElementById('join-section-title').innerHTML = `<i class="fa-solid fa-book-open"></i> 독서 모임 참여 명단`;
+                document.getElementById('review-section-title').innerHTML = `<i class="fa-solid fa-comments"></i> 함께 나누는 독서 이야기`;
+            } else {
+                timeWrapper.classList.remove('hidden');
+                document.getElementById('detail-time').innerText = target.time;
+                document.getElementById('detail-date').innerText = target.date;
+                document.getElementById('join-section-title').innerHTML = `<i class="fa-solid fa-users"></i> 관람 참여 명단`;
+                document.getElementById('review-section-title').innerHTML = `<i class="fa-solid fa-comments"></i> 한 줄 평가 & 댓글`;
+            }
+
+            document.getElementById('detail-title').parentElement.style.backgroundColor = getPastelColorByName(target.name);
+
+            document.getElementById('calendar-view').classList.add('hidden');
+            document.getElementById('detail-view').classList.remove('hidden');
+            renderReviews();
+            renderJoins();
+        }
+
+        function showCalendar() {
+            document.getElementById('detail-view').classList.add('hidden');
+            document.getElementById('calendar-view').classList.remove('hidden');
+            fetchSchedules();
+        }
+
+        async function deleteSchedule() {
+            if(confirm("이 일정을 정말 삭제하시겠습니까? 데이터가 영구 삭제됩니다.")) {
+                const { error } = await _supabase
+                    .from('schedules')
+                    .delete()
+                    .eq('id', activeScheduleId);
+
+                if (error) {
+                    alert("삭제 실패: " + error.message);
+                } else {
+                    showCalendar();
+                }
+            }
+        }
+
+        function renderJoins() {
+            const joinContainer = document.getElementById('join-list');
+            joinContainer.innerHTML = "";
+            const target = schedules.find(s => s.id == activeScheduleId);
+            
+            if(!target || !target.joins || target.joins.length === 0) {
+                joinContainer.innerHTML = `<p class="text-xs text-gray-400 font-bold py-1">아직 등록된 참여 멤버가 없습니다.</p>`;
+                return;
+            }
+
+            target.joins.forEach(name => {
+                const memberBadge = document.createElement('div');
+                memberBadge.className = "flex items-center gap-1.5 px-3 py-1 border border-gray-100 font-black text-xs rounded-none text-black select-none transition";
+                memberBadge.style.backgroundColor = getPastelColorByName(name);
+                
+                memberBadge.innerHTML = `
+                    <span>🙋‍♂️ ${name}</span>
+                    <button onclick="cancelJoin('${name}')" class="text-black/40 hover:text-red-600 font-black cursor-pointer ml-1 text-xs transition" title="참여 취소">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                joinContainer.appendChild(memberBadge);
+            });
+        }
+
+        async function cancelJoin(nameToCancel) {
+            if(!confirm(`${nameToCancel}님의 참여 명단 등록을 취소할까요?`)) return;
+
+            const target = schedules.find(s => s.id == activeScheduleId);
+            if(target) {
+                const currentJoins = target.joins || [];
+                const updatedJoins = currentJoins.filter(name => name !== nameToCancel);
+
+                const { error } = await _supabase
+                    .from('schedules')
+                    .update({ joins: updatedJoins })
+                    .eq('id', activeScheduleId);
+
+                if (error) {
+                    alert("참여 취소 오류: " + error.message);
+                } else {
+                    await fetchSchedules();
+                }
+            }
+        }
+
+        async function saveJoin(event) {
+            event.preventDefault();
+            const joinName = document.getElementById('join-name').value.trim();
+            const joinCheck = document.getElementById('join-check').checked;
+
+            if(!joinCheck) {
+                alert("확정 체크박스에 체크해 주세요.");
+                return;
+            }
+
+            const target = schedules.find(s => s.id == activeScheduleId);
+            if(target) {
+                const currentJoins = target.joins || [];
+                if(currentJoins.includes(joinName)) {
+                    alert("이미 명단에 등록되어 있습니다.");
+                    return;
+                }
+                const updatedJoins = [...currentJoins, joinName];
+
+                const { error } = await _supabase
+                    .from('schedules')
+                    .update({ joins: updatedJoins })
+                    .eq('id', activeScheduleId);
+
+                if (error) {
+                    alert("등록 실패: " + error.message);
+                } else {
+                    document.getElementById('join-name').value = "";
+                    document.getElementById('join-check').checked = false;
+                    await fetchSchedules();
+                }
+            }
+        }
+
+        function renderReviews() {
+            const listContainer = document.getElementById('reviews-list');
+            listContainer.innerHTML = "";
+            const target = schedules.find(s => s.id == activeScheduleId);
+            
+            if(!target || !target.reviews || target.reviews.length === 0) {
+                listContainer.innerHTML = `<p class="text-center text-sm text-gray-400 font-bold py-6">첫 피드를 남겨 대화를 시작해보세요.</p>`;
+                return;
+            }
+
+            target.reviews.forEach(rev => {
+                let stars = "⭐".repeat(Number(rev.rating));
+                const item = document.createElement('div');
+                item.className = "p-3 border border-gray-50 bg-gray-50 rounded-none";
+                item.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-bold text-xs text-gray-800">${rev.reviewer}</span>
+                        <div class="text-[11px]">${stars}</div>
+                    </div>
+                    <p class="text-xs md:text-sm text-gray-600 whitespace-pre-wrap break-words font-medium leading-relaxed">${rev.comment}</p>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        async function saveReview(event) {
+            event.preventDefault();
+            const reviewer = document.getElementById('review-reviewer').value.trim();
+            const rating = document.getElementById('review-rating').value;
+            const comment = document.getElementById('review-comment').value.trim();
+
+            const target = schedules.find(s => s.id == activeScheduleId);
+            if(target) {
+                const currentReviews = target.reviews || [];
+                const updatedReviews = [...currentReviews, { reviewer, rating, comment }];
+
+                const { error } = await _supabase
+                    .from('schedules')
+                    .update({ reviews: updatedReviews })
+                    .eq('id', activeScheduleId);
+
+                if (error) {
+                    alert("등록 실패: " + error.message);
+                } else {
+                    document.getElementById('review-reviewer').value = "";
+                    document.getElementById('review-comment').value = "";
+                    await fetchSchedules();
+                }
+            }
+        }
+
+        fetchSchedules();
+    </script>
+</body>
+</html>
